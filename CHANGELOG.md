@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Widgets
+- Profession cooldowns (widget and login reminder): the legacy talent
+  "Dedicated Study" (23 h) is tracked too
+
 ## v1.13.0 (2026-11-24)
 
 ### Reminders
