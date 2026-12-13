@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.14.0 (2026-12-13)
 
 ### Widgets
 - Profession cooldowns (widget and login reminder): the legacy talent

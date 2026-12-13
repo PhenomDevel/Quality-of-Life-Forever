@@ -5,6 +5,17 @@ local _, ns = ...
 -- full list is CHANGELOG.md. Lines starting with "# " are section headings.
 ns.whatsNew = {
 	{
+		version = "1.14",
+		enUS = {
+			"# Widgets",
+			"Profession cooldowns: the legacy talent \"Dedicated Study\" is tracked too",
+		},
+		deDE = {
+			"# Widgets",
+			"Berufs-Cooldowns: das Legacy-Talent „Dedicated Study“ wird jetzt auch erfasst",
+		},
+	},
+	{
 		version = "1.13",
 		enUS = {
 			"# Reminders",
