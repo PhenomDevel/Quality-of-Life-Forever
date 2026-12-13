@@ -26,8 +26,8 @@ local ProfessionCooldowns = {}
 ns.ProfessionCooldowns = ProfessionCooldowns
 
 -- [spell ID] = item ID of what it makes, for the icon (the spell's own
--- icon is the generic profession icon). IDs from Wowhead (Classic) and
--- warcraft.wiki.gg.
+-- icon is the generic profession icon), or true to use the spell's icon.
+-- IDs from Wowhead (Classic) and warcraft.wiki.gg.
 local KNOWN_SPELLS = {
 	[18560] = 14342, -- Tailoring: Mooncloth
 	[11479] = 3577, -- Alchemy: Transmute: Iron to Gold -> Gold Bar
@@ -41,6 +41,7 @@ local KNOWN_SPELLS = {
 	[17564] = 12808, -- Alchemy: Transmute: Water to Undeath -> Essence of Undeath
 	[17565] = 7076, -- Alchemy: Transmute: Life to Earth -> Essence of Earth
 	[17566] = 12803, -- Alchemy: Transmute: Earth to Life -> Living Essence
+	[1225469] = true, -- Legacy talent (Forever): Dedicated Study, 23 h
 }
 local KNOWN_ITEMS = {
 	15846, -- Leatherworking: Salt Shaker (Refined Deeprock Salt)
@@ -156,7 +157,7 @@ local function Put(entries, old, key, name, icon, readyAt, transmute)
 end
 
 local function ItemIcon(itemID)
-	local icon = itemID and C_Item.GetItemIconByID(itemID)
+	local icon = type(itemID) == "number" and C_Item.GetItemIconByID(itemID)
 	if icon == nil or IsSecret(icon) then
 		return nil
 	end
@@ -181,7 +182,7 @@ local function ScanCharacter()
 	local spells = {}
 	for spellID, itemID in pairs(KNOWN_SPELLS) do
 		if IsPlayerSpell(spellID) then
-			spells[spellID] = ItemIcon(itemID)
+			spells[spellID] = ItemIcon(itemID) or (itemID == true and C_Spell.GetSpellTexture(spellID)) or true
 		end
 	end
 	for spellID, icon in pairs(record.learned) do
