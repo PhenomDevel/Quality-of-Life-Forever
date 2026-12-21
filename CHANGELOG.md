@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Chat
+- Spam filter and Guild recruitment tab: logging in on a character without
+  the chat tab no longer turns the module off for all characters; each
+  character gets its own tab, and closing it only affects that character. If the
+  module was turned off this way, enable it once more
+
 ### Quests
 - Auto-quests: repeatable quests (e.g. cloth or reputation hand-ins) are no
   longer accepted and handed in automatically, which could use up all your

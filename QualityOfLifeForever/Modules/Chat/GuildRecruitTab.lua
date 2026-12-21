@@ -15,7 +15,7 @@ local L = ns.NewLocale({
 		TAB_CREATED = "Created the {Guilds} chat tab.",
 		TAB_EXISTS = "The {Guilds} chat tab already exists.",
 		NO_FREE_WINDOW = "No free chat window left to create the {Guilds} tab.",
-		TAB_MISSING = "The {Guilds} chat tab is gone, so the guild recruitment tab was disabled. Enable it again to recreate the tab.",
+		TAB_MISSING = "The {Guilds} chat tab is gone on this character, so nothing is moved here. Use {Create} in the options to get it back.",
 	},
 	deDE = {
 		TITLE = "Gildenwerbung-Tab",
@@ -31,7 +31,7 @@ local L = ns.NewLocale({
 		TAB_CREATED = "Chat-Tab {Gilden} erstellt.",
 		TAB_EXISTS = "Der Chat-Tab {Gilden} existiert bereits.",
 		NO_FREE_WINDOW = "Kein freies Chatfenster mehr für den Tab {Gilden}.",
-		TAB_MISSING = "Der Chat-Tab {Gilden} fehlt, daher wurde der Gildenwerbung-Tab deaktiviert. Aktiviere ihn erneut, um den Tab wieder zu erstellen.",
+		TAB_MISSING = "Der Chat-Tab {Gilden} fehlt auf diesem Charakter, daher wird hier nichts verschoben. Mit {Erstellen} in den Optionen legst du ihn wieder an.",
 	},
 })
 
@@ -45,7 +45,6 @@ local module = ns:NewModule("GuildRecruitTab", {
 	order = 90,
 	defaults = {
 		keywords = DEFAULT_KEYWORDS,
-		tabCreated = false,
 	},
 	options = {
 		{
