@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### General
+- "Reset all settings" also restores the game settings changed by modules
+  (e.g. auto loot, camera distance, combat text) to your own values
+
 ## v1.14.0 (2026-12-13)
 
 ### Widgets
