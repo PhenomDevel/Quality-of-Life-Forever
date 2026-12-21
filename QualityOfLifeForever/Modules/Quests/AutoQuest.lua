@@ -16,6 +16,8 @@ local L = ns.NewLocale({
 		SKIP_TRIVIAL_DESC = "Doesn't accept quests that are gray (far below your level).",
 		SKIP_ESCORT = "Skip escort quests",
 		SKIP_ESCORT_DESC = "Doesn't accept escort quests, so everyone in your group can accept them before the NPC starts walking. The game doesn't mark escort quests, so they are recognized by their objective (e.g. \"Escort …\", \"Protect …\").",
+		SKIP_REPEATABLE = "Skip repeatable quests",
+		SKIP_REPEATABLE_DESC = "Doesn't accept quests you can do over and over, and doesn't hand in items for them (e.g. cloth or reputation items). Repeatable quests you accepted yourself are still turned in.",
 		ESCORT_SKIPPED = "Escort quest not accepted automatically: %s",
 		HALTED = "Auto quests paused for this NPC: the game reported an error (e.g. quest log or bags full). Talk to the NPC again to continue.",
 	},
@@ -33,6 +35,8 @@ local L = ns.NewLocale({
 		SKIP_TRIVIAL_DESC = "Nimmt keine grauen Quests an (weit unter deiner Stufe).",
 		SKIP_ESCORT = "Eskortquests auslassen",
 		SKIP_ESCORT_DESC = "Nimmt keine Eskortquests an, damit alle in deiner Gruppe sie annehmen können, bevor der NPC losläuft. Das Spiel kennzeichnet Eskortquests nicht, daher werden sie an ihrem Ziel erkannt (z. B. „Eskortiert …“, „Beschützt …“).",
+		SKIP_REPEATABLE = "Wiederholbare Quests auslassen",
+		SKIP_REPEATABLE_DESC = "Nimmt keine Quests an, die du beliebig oft machen kannst, und gibt keine Gegenstände dafür ab (z. B. Stoffe oder Rufgegenstände). Wiederholbare Quests, die du selbst angenommen hast, werden weiterhin abgegeben.",
 		ESCORT_SKIPPED = "Eskortquest nicht automatisch angenommen: %s",
 		HALTED = "Automatische Quests für diesen NPC pausiert: Das Spiel hat einen Fehler gemeldet (z. B. Questlog oder Taschen voll). Sprich den NPC erneut an, um fortzufahren.",
 	},
@@ -49,6 +53,7 @@ local module = ns:NewModule("AutoQuest", {
 		turnIn = true,
 		skipTrivial = true,
 		skipEscort = true,
+		skipRepeatable = true,
 	},
 	options = {
 		{ type = "header", label = L.SECTION_ACTIONS },
@@ -57,6 +62,7 @@ local module = ns:NewModule("AutoQuest", {
 		{ type = "header", label = L.SECTION_FILTER },
 		{ key = "skipTrivial", type = "checkbox", label = L.SKIP_TRIVIAL, tooltip = L.SKIP_TRIVIAL_DESC },
 		{ key = "skipEscort", type = "checkbox", label = L.SKIP_ESCORT, tooltip = L.SKIP_ESCORT_DESC },
+		{ key = "skipRepeatable", type = "checkbox", label = L.SKIP_REPEATABLE, tooltip = L.SKIP_REPEATABLE_DESC },
 	},
 })
 
@@ -127,15 +133,30 @@ local function IsEscort()
 	return false
 end
 
+local function IsRepeatable(questID, flag)
+	return flag or (questID and C_QuestLog.IsRepeatableQuest(questID)) or false
+end
+
 -- Escort quests found in the quest window are remembered, so the NPC's quest
 -- list doesn't open them again when you go back to it.
 local skippedEscorts = {}
 
-function module:Skip(questID, questLevel, flag)
+function module:Skip(questID, questLevel, trivial, repeatable)
 	if self.db.skipEscort and questID and skippedEscorts[questID] then
 		return true
 	end
-	return self.db.skipTrivial and IsTrivial(questID, questLevel, flag)
+	if self.db.skipRepeatable and IsRepeatable(questID, repeatable) then
+		return true
+	end
+	return self.db.skipTrivial and IsTrivial(questID, questLevel, trivial)
+end
+
+-- Repeatable hand-ins open the turn-in window without being accepted first;
+-- completing them automatically would repeat until the items are used up.
+-- Quests in the quest log were accepted by the player.
+function module:SkipHandIn()
+	local questID = GetQuestID()
+	return self.db.skipRepeatable and IsRepeatable(questID) and not C_QuestLog.IsOnQuest(questID)
 end
 
 -- Gossip NPCs: turn in the first completed quest, else pick the first
@@ -155,7 +176,7 @@ function module:GOSSIP_SHOW()
 	end
 	if self.db.accept then
 		for _, quest in ipairs(C_GossipInfo.GetAvailableQuests()) do
-			if not self:Skip(quest.questID, quest.questLevel, quest.isTrivial) then
+			if not self:Skip(quest.questID, quest.questLevel, quest.isTrivial, quest.repeatable) then
 				Act(C_GossipInfo.SelectAvailableQuest, quest.questID)
 				return
 			end
@@ -179,8 +200,8 @@ function module:QUEST_GREETING()
 	end
 	if self.db.accept then
 		for i = 1, GetNumAvailableQuests() do
-			local isTrivial, _, _, _, questID = GetAvailableQuestInfo(i)
-			if not self:Skip(questID, nil, isTrivial) then
+			local isTrivial, _, isRepeatable, _, questID = GetAvailableQuestInfo(i)
+			if not self:Skip(questID, nil, isTrivial, isRepeatable) then
 				Act(SelectAvailableQuest, i)
 				return
 			end
@@ -209,7 +230,7 @@ function module:QUEST_DETAIL()
 end
 
 function module:QUEST_PROGRESS()
-	if Paused() or not self.db.turnIn then
+	if Paused() or not self.db.turnIn or self:SkipHandIn() then
 		return
 	end
 	if IsQuestCompletable() and GetQuestMoneyToGet() == 0 then
@@ -218,7 +239,7 @@ function module:QUEST_PROGRESS()
 end
 
 function module:QUEST_COMPLETE()
-	if Paused() or not self.db.turnIn then
+	if Paused() or not self.db.turnIn or self:SkipHandIn() then
 		return
 	end
 	local choices = GetNumQuestChoices()
