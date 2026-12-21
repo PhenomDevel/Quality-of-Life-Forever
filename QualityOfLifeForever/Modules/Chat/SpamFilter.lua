@@ -15,7 +15,7 @@ local L = ns.NewLocale({
 		TAB_CREATED = "Created the {Spam} chat tab.",
 		TAB_EXISTS = "The {Spam} chat tab already exists.",
 		NO_FREE_WINDOW = "No free chat window left to create the {Spam} tab.",
-		TAB_MISSING = "The {Spam} chat tab is gone, so the spam filter was disabled. Enable it again to recreate the tab.",
+		TAB_MISSING = "The {Spam} chat tab is gone on this character, so nothing is moved here. Use {Create} in the options to get it back.",
 	},
 	deDE = {
 		TITLE = "Spamfilter",
@@ -31,7 +31,7 @@ local L = ns.NewLocale({
 		TAB_CREATED = "Chat-Tab {Spam} erstellt.",
 		TAB_EXISTS = "Der Chat-Tab {Spam} existiert bereits.",
 		NO_FREE_WINDOW = "Kein freies Chatfenster mehr für den Tab {Spam}.",
-		TAB_MISSING = "Der Chat-Tab {Spam} fehlt, daher wurde der Spamfilter deaktiviert. Aktiviere ihn erneut, um den Tab wieder zu erstellen.",
+		TAB_MISSING = "Der Chat-Tab {Spam} fehlt auf diesem Charakter, daher wird hier nichts verschoben. Mit {Erstellen} in den Optionen legst du ihn wieder an.",
 	},
 })
 
@@ -45,7 +45,6 @@ local module = ns:NewModule("SpamFilter", {
 	order = 50,
 	defaults = {
 		keywords = DEFAULT_KEYWORDS,
-		tabCreated = false,
 	},
 	options = {
 		{

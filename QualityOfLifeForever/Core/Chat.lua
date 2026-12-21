@@ -1,4 +1,4 @@
--- luacheck: read globals ChatFrameUtil ChatFrame_AddMessageEventFilter ChatFrame_RemoveMessageEventFilter Constants NUM_CHAT_WINDOWS strtrim GetChatWindowInfo GetChannelList FCF_OpenNewWindow FCFDock_GetSelectedWindow FCFDock_SelectWindow GENERAL_CHAT_DOCK
+-- luacheck: read globals ChatFrameUtil ChatFrame_AddMessageEventFilter ChatFrame_RemoveMessageEventFilter Constants NUM_CHAT_WINDOWS strtrim GetChatWindowInfo GetChannelList FCF_OpenNewWindow FCFDock_GetSelectedWindow FCFDock_SelectWindow GENERAL_CHAT_DOCK UnitGUID
 local _, ns = ...
 
 -- Shared helpers for the chat modules.
@@ -63,8 +63,8 @@ end
 -- shown only in the module's own chat tab (SpamFilter, GuildRecruitTab).
 --
 -- Chat.NewTabFilter(module, spec) installs the methods and callbacks on a
--- module created with ns:NewModule. The module needs the options `keywords`
--- (string) and `tabCreated` (boolean, default false).
+-- module created with ns:NewModule. The module needs the option `keywords`
+-- (string).
 --   spec.L              module locale with TAB, TAB_CREATED, TAB_EXISTS,
 --                       NO_FREE_WINDOW and TAB_MISSING
 --   spec.keepOtherTabs  matches are not dropped from the tabs of other enabled
@@ -154,23 +154,31 @@ function Chat.NewTabFilter(module, spec)
 	function module:CreateTabButton()
 		if self:GetTabFrame() then
 			self:Print(L.TAB_EXISTS)
-		else
-			self:CreateTabFrame()
+		elseif self:CreateTabFrame() and self.enabled then
+			self:SetTabState(true)
 		end
 	end
 
-	-- tabCreated is true while the module is enabled with its tab. Enabled with
-	-- tabCreated set but no tab means the tab was closed since the last session
-	-- (the check runs at login): turn the module off instead of recreating it.
-	-- Turning it off clears the flag, so the next enable creates the tab again.
+	-- Chat windows are saved per character, module settings account-wide, so
+	-- db.tabs[GUID] remembers each character's tab: true = has it, false =
+	-- the player closed it, nil = never created.
+	function module:SetTabState(state)
+		self.db.tabs = self.db.tabs or {}
+		self.db.tabs[UnitGUID("player")] = state
+	end
+
+	-- Runs at login and on enable. A tab closed since the last session is not
+	-- recreated; disabling the module forgets all states, so the next enable
+	-- creates the tabs again.
 	function module:CheckTabFrame()
+		local state = self.db.tabs and self.db.tabs[UnitGUID("player")]
 		if self:GetTabFrame() then
-			self.db.tabCreated = true
-		elseif self.db.tabCreated then
+			self:SetTabState(true)
+		elseif state then
+			self:SetTabState(false)
 			self:Print(L.TAB_MISSING)
-			ns:SetModuleEnabled(self, false)
-		elseif self:CreateTabFrame() then
-			self.db.tabCreated = true
+		elseif state == nil and self:CreateTabFrame() then
+			self:SetTabState(true)
 		end
 	end
 
@@ -205,6 +213,7 @@ function Chat.NewTabFilter(module, spec)
 	end
 
 	function module:OnEnable()
+		self.db.tabCreated = nil -- account-wide flag, replaced by db.tabs
 		self:ParseKeywords()
 		ResetTabIndex()
 		-- Window order or names may have changed; the next lookup scans again.
@@ -220,7 +229,7 @@ function Chat.NewTabFilter(module, spec)
 	end
 
 	function module:OnDisable()
-		self.db.tabCreated = false
+		self.db.tabs = nil
 		Chat.RemoveFilters(TAB_EVENTS, Filter)
 	end
 
