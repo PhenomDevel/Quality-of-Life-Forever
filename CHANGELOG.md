@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.14.1 (2026-12-22)
 
 ### Chat
 - Spam filter and Guild recruitment tab: logging in on a character without

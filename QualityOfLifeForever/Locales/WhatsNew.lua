@@ -9,10 +9,14 @@ ns.whatsNew = {
 		enUS = {
 			"# Widgets",
 			"Profession cooldowns: the legacy talent \"Dedicated Study\" is tracked too",
+			"# Quests",
+			"Auto-quests: repeatable quests (e.g. cloth or reputation hand-ins) are no longer accepted and handed in automatically (new option \"Skip repeatable quests\", on by default)",
 		},
 		deDE = {
 			"# Widgets",
 			"Berufs-Cooldowns: das Legacy-Talent „Dedicated Study“ wird jetzt auch erfasst",
+			"# Quests",
+			"Auto-Quests: wiederholbare Quests (z. B. Stoff- oder Rufabgaben) werden nicht mehr automatisch angenommen und abgegeben (neue Option „Wiederholbare Quests auslassen“, standardmäßig an)",
 		},
 	},
 	{
