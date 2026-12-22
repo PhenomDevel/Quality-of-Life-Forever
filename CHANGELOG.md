@@ -8,6 +8,10 @@
   character gets its own tab, and closing it only affects that character. If the
   module was turned off this way, enable it once more
 
+### General
+- "Reset all settings" also restores the game settings changed by modules
+  (e.g. auto loot, camera distance, combat text) to your own values
+
 ### Quests
 - Auto-quests: repeatable quests (e.g. cloth or reputation hand-ins) are no
   longer accepted and handed in automatically, which could use up all your

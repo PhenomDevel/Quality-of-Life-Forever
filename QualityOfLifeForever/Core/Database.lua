@@ -74,6 +74,12 @@ function ns:GetModuleDB(module)
 end
 
 function ns:ResetDatabase()
+	-- The user's original CVar values are only stored in the module tables.
+	-- Events go first, so no module reacts to the change by setting its value again.
+	for _, module in ipairs(ns.moduleOrder) do
+		module:UnregisterAllEvents()
+		Utils.SafeCall(module.RestoreCVars, module)
+	end
 	QualityOfLifeForeverDB = nil
 	ReloadUI()
 end
